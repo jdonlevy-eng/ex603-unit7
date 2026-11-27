@@ -1,0 +1,5 @@
+# Schema Decision - Adding Region
+
+When considering where to place the new 'region' column in the existing schema, I would choose to **create a regions table (code, display name, parent region) and add a region_id column to listeners.**
+
+Plays already contains 3 million rows and will continue to grow quickly. Adding a region column to plays would introduce unnecessary duplication and additional write and index maintenance overhead. The consequence would be an additional join between plays and listeners when generating regional reports, however this can be made efficient with indexes. Since listeners is a smaller table than plays, an index on region_id here would be smaller than on plays. Report A taught us to design indexes around actual query access patterns, as we did with the composite index on (user_id, played_at) and the included track_id, rather than duplicating data to avoid joins. The minimal impact of a join with good indexes in the plan is a reasonable trade-off for normalization, less write overhead, and improved scalability as plays continues to grow.
